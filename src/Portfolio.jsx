@@ -142,22 +142,26 @@ export default function Portfolio() {
     renderer.setClearColor(0x050810, 1);
     mount.appendChild(renderer.domElement);
 
-    // ----- lights -----
-    scene.add(new THREE.AmbientLight(0x445566, 0.4));
+    // ----- lights (boosted for visibility) -----
+    scene.add(new THREE.AmbientLight(0x8899bb, 0.8));
 
-    const keyLight = new THREE.DirectionalLight(0xffd0a0, 0.8);
+    const keyLight = new THREE.DirectionalLight(0xffd0a0, 1.4);
     keyLight.position.set(3, 6, 4);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x6699cc, 0.5);
+    const rimLight = new THREE.DirectionalLight(0x6699cc, 0.8);
     rimLight.position.set(-4, 2, -3);
     scene.add(rimLight);
 
-    const monitorGlow = new THREE.PointLight(0xff9c41, 1.2, 6);
+    const frontLight = new THREE.DirectionalLight(0xffffff, 0.5);
+    frontLight.position.set(0, 3, 8);
+    scene.add(frontLight);
+
+    const monitorGlow = new THREE.PointLight(0xff9c41, 2.0, 8);
     monitorGlow.position.set(0, 2.2, -0.5);
     scene.add(monitorGlow);
 
-    const serverGlow = new THREE.PointLight(0x4ade80, 0.6, 3);
+    const serverGlow = new THREE.PointLight(0x4ade80, 1.2, 5);
     serverGlow.position.set(-2.3, 1.5, -0.8);
     scene.add(serverGlow);
 
@@ -175,7 +179,7 @@ export default function Portfolio() {
     scene.add(floor);
 
     // ----- desk -----
-    const deskMat = new THREE.MeshStandardMaterial({ color: 0x1a1612, roughness: 0.7, metalness: 0.2 });
+    const deskMat = new THREE.MeshStandardMaterial({ color: 0x2e2820, roughness: 0.7, metalness: 0.2 });
     const desk = new THREE.Mesh(new THREE.BoxGeometry(6, 0.15, 2.6), deskMat);
     desk.position.set(0, 0, 0);
     scene.add(desk);
@@ -202,7 +206,7 @@ export default function Portfolio() {
 
     const bezel = new THREE.Mesh(
       new THREE.BoxGeometry(3.0, 1.8, 0.12),
-      new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.5, metalness: 0.6 })
+      new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.5, metalness: 0.6 })
     );
     bezel.userData = { kind: 'about' };
     monitorGroup.add(bezel);
@@ -295,7 +299,7 @@ export default function Portfolio() {
 
     const serverBody = new THREE.Mesh(
       new THREE.BoxGeometry(0.9, 1.8, 0.7),
-      new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.5, metalness: 0.7 })
+      new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.5, metalness: 0.7 })
     );
     serverBody.userData = { kind: 'projects' };
     serverGroup.add(serverBody);
@@ -342,11 +346,11 @@ export default function Portfolio() {
     const cubeCore = new THREE.Mesh(
       new THREE.BoxGeometry(0.7, 0.7, 0.7),
       new THREE.MeshStandardMaterial({
-        color: 0x0a0a0a,
+        color: 0x1a1a1a,
         emissive: 0xff9c41,
-        emissiveIntensity: 0.15,
+        emissiveIntensity: 0.6,
         transparent: true,
-        opacity: 0.6,
+        opacity: 0.85,
       })
     );
     cubeCore.userData = { kind: 'game' };
@@ -586,7 +590,21 @@ export default function Portfolio() {
                 </div>
                 <button className="glass-btn mono" onClick={() => { setPhase('intro'); setChatOpen(false); }}>Restart</button>
               </div>
-              <div className="hud-hint mono">// click an object to explore</div>
+
+              {/* Hotspot buttons — positioned over each 3D object */}
+              {INTERACTIVES.map((it) => (
+                <button
+                  key={it.kind}
+                  className="hotspot mono"
+                  style={{ left: it.screen.x, top: it.screen.y }}
+                  onClick={() => setModal(it.kind)}
+                >
+                  <it.icon size={14} />
+                  {it.label}
+                </button>
+              ))}
+
+              <div className="hud-hint mono">// click an object or label to explore</div>
             </div>
           </>
         )}
@@ -1001,8 +1019,25 @@ const styles = `
 .icon-btn:hover { color: var(--accent); }
 
 /* ===== 3D SCENE ===== */
-.scene-mount { position: fixed; inset: 0; z-index: 1; cursor: pointer; }
-.scene-mount canvas { display: block; }
+.scene-mount { position: fixed; inset: 0; z-index: 1; cursor: crosshair; }
+.scene-mount canvas { display: block; width: 100% !important; height: 100% !important; }
+
+/* hotspot labels */
+.hotspot {
+  position: absolute; transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px;
+  background: rgba(5,8,16,0.7); backdrop-filter: blur(6px);
+  border: 1px solid var(--accent); color: var(--accent);
+  font-size: 11px; letter-spacing: 0.5px;
+  cursor: pointer; pointer-events: auto;
+  transition: all 0.15s;
+  animation: hintBlink 2.5s ease-in-out infinite;
+}
+.hotspot:hover {
+  background: var(--accent); color: #0a0a0a;
+  animation: none; opacity: 1;
+}
 
 /* HUD */
 .hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
