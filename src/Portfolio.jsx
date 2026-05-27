@@ -129,7 +129,14 @@ export default function Portfolio() {
     camera.position.set(0, 4.2, 7.5);
     camera.lookAt(0, 1.2, 0);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch (e) {
+      // WebGL unavailable (headless browsers, old GPUs, certain iOS contexts)
+      console.warn('THREE.js: WebGL not available, skipping 3D scene.', e.message);
+      return;
+    }
     renderer.setSize(w, h);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0x050810, 1);
